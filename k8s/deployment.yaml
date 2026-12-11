@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: citizen-ms
+  labels:
+    app: citizen-ms
+spec:
+  # Keep at 1: job progress lives in the pod's memory.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: citizen-ms
+  template:
+    metadata:
+      labels:
+        app: citizen-ms
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: citizen-ms
+          # Replace with your registry path, e.g. registry.example/citizen-ms:1.0.0
+          image: citizen-ms:latest
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: citizen-ms-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: citizen-ms
+  labels:
+    app: citizen-ms
+spec:
+  selector:
+    app: citizen-ms
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

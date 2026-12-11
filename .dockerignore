@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+.DS_Store
+**/.DS_Store
+frontend/node_modules
+frontend/dist
+k8s
+.git
